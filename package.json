@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "capture:screenshots": "node scripts/capture-screenshots.mjs",
+    "capture:brand": "node scripts/capture-brand.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
     "validate:content": "node scripts/validate-content.mjs",
     "check:release": "node release.mjs --check",

@@ -85,7 +85,7 @@ See `docs/DECISIONS.md`. The 11 misconception rules in `src/content/rules.ts` an
 
 **Status:** Open — owner confirmation required
 
-**Assumed baseline:** Code MIT; original educational content CC BY 4.0; third-party content separately licensed and attributed. Repository name `purysho/Axiom` and public branding are unverified and must be cleared by the owner before the first public push. Licence files are included as the proposed baseline.
+**Assumed baseline:** Code MIT; original educational content CC BY 4.0; third-party content separately licensed and attributed. Repository name `purysho/Axiom` and public branding are unverified and must be cleared by the owner before the first public push. `LICENSE` holds the MIT text only (so GitHub detects MIT); the proposed CC BY 4.0 content note lives in `docs/CONTENT-LICENCE.md`. The repository is now public as `purysho/Axiom`; name/trademark clearance and the content licence itself remain owner confirmations.
 
 ---
 

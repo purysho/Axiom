@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-
-Content licence note (proposed baseline — owner confirmation pending, ADR-007)
-
-Original educational content authored for Axiom (objective descriptions, seed
-misconception rules, hints, worked steps and curriculum mapping notes) is
-offered under the Creative Commons Attribution 4.0 International licence
-(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-
-Attribution: "Purysho / Axiom contributors".
-
-Third-party content, if added later, remains under its own licence and must be
-attributed separately. The MIT licence above applies to the software code.

@@ -26,13 +26,16 @@ If reviewer capacity is unavailable, record the reduction in `docs/DECISIONS.md`
 | Date | Decision | Owner confirmation | Notes |
 |---|---|---|---|
 | 2026-12-24 | Baseline implementation uses native exact kernel, Electron provisional shell, IndexedDB, English-first | Pending | Working defaults recorded in ADRs 001–010 |
+| 2026-12-26 | Repository `purysho/Axiom` made public and `main` pushed (commit `7323566`); GitHub Pages enabled with source GitHub Actions and live at <https://purysho.github.io/Axiom/>; Desktop Release dispatched once (candidate artifacts only); README front page redesigned EduBoard-style; `LICENSE` split into pure MIT + `docs/CONTENT-LICENCE.md` (proposed CC BY 4.0) so GitHub detects MIT | Repo/Pages confirmed by owner; licence split and About metadata pending owner confirmation | 0 tags / 0 releases; download links stay 404 until `v0.1.0` is pushed |
 
 ## 4. Owner push checklist (after the handoff ZIP is pushed)
 
-1. Create/confirm empty GitHub repository `purysho/Axiom`.
-2. Extract `Axiom-source.zip` into the repo folder and push `main` (lockfile included).
-3. Repository **Settings → Pages → Source: GitHub Actions**.
-4. About panel: website `https://purysho.github.io/Axiom/`, topics, social preview `public/icons/social-preview.png`.
+> **Status 26 Dec 2026:** steps 1–3 and 5–6 are done (repo public, Pages live, push CI green, Desktop Release dispatch green on all four platforms). Step 4 is partly done — website is set, but description, topics and the social preview upload are still open. Step 7 (the `v0.1.0` tag) is pending; steps 8–9 follow the first Release.
+
+1. Create/confirm empty GitHub repository `purysho/Axiom`. — **done**
+2. Extract `Axiom-source.zip` into the repo folder and push `main` (lockfile included). — **done** (`7323566`); re-extract the updated ZIP for the README/brand/licence changes.
+3. Repository **Settings → Pages → Source: GitHub Actions**. — **done**; manual deploy run `51907637139` succeeded and the site returns HTTP 200.
+4. About panel: website `https://purysho.github.io/Axiom/` (set), description, topics, social preview `public/icons/social-preview.png` — **description/topics/social preview pending**.
 5. Wait for **CI** to pass (typecheck → unit tests → build → Playwright e2e).
 6. Confirm the e2e job ran Chromium with `--with-deps`. The same 5-test suite passed in Chromium headless shell in the authoring sandbox (`5 passed (3.3s)`); CI is the authoritative run on every push.
 7. Create the tag `v0.1.0` only when `package.json` version is `0.1.0` (the workflow refuses mismatches).

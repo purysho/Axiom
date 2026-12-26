@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generates Axiom's PWA icons and the 1600×900 social preview with zero
- * dependencies: a tiny RGBA canvas, a 5×7 pixel font and a zlib PNG encoder.
- * Outputs: public/icons/icon-192.png, icon-512.png, icon.svg, social-preview.png
+ * Generates Axiom's PWA icons with zero dependencies: a tiny RGBA canvas and a
+ * zlib PNG encoder.
+ * Outputs: public/icons/icon-192.png, icon-512.png, icon.svg
+ *
+ * The README hero (docs/assets/hero.png) and the 1600×900 repository social
+ * preview (public/icons/social-preview.png) are rendered from real app
+ * screenshots by `npm run capture:brand` (scripts/capture-brand.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -243,53 +247,6 @@ function buildIcon(size) {
   return c;
 }
 
-function buildSocialPreview() {
-  const W = 1600;
-  const H = 900;
-  const c = new Canvas(W, H, CREAM);
-  c.fillRect(0, 0, W, 18, NAVY);
-
-  // Left hero tile
-  c.fillRoundRect(84, 120, 620, 610, 44, NAVY);
-  c.fillCircle(150, 660, 150, [24, 125, 120, 60]);
-  drawMark(c, 394, 400, 440);
-  c.text('BASELINE SEED RULES - REVIEW PENDING', 128, 780, 3, MUTED);
-
-  // Title block
-  const tx = 770;
-  c.text('AXIOM', tx, 128, 24, NAVY);
-  c.fillRect(tx, 330, 170, 10, TEAL);
-  c.fillRect(tx + 184, 330, 46, 10, AMBER);
-  c.fillRect(tx + 244, 330, 24, 10, NAVY);
-  c.text('DIAGNOSTIC MATHEMATICS', tx, 372, 5, NAVY);
-  c.text('WORKBENCH', tx, 428, 5, TEAL);
-
-  // Sample exercise cards
-  const cardY = 512;
-  const cardH = 158;
-  c.fillRoundRect(tx, cardY, 356, cardH, 16, WHITE);
-  c.fillRoundRect(tx, cardY, 356, cardH, 16, BORDER);
-  c.fillRoundRect(tx + 2, cardY + 2, 352, cardH - 4, 14, WHITE);
-  c.fillRoundRect(tx, cardY, 12, cardH, 6, TEAL);
-  c.text('3/4 + 1/6', tx + 34, cardY + 30, 6, NAVY);
-  c.text('EXACT ARITHMETIC', tx + 34, cardY + 104, 3, MUTED);
-
-  const tx2 = tx + 384;
-  c.fillRoundRect(tx2, cardY, 356, cardH, 16, BORDER);
-  c.fillRoundRect(tx2 + 2, cardY + 2, 352, cardH - 4, 14, WHITE);
-  c.fillRoundRect(tx2, cardY, 12, cardH, 6, AMBER);
-  c.text('4(X + 3) = 28', tx2 + 34, cardY + 34, 4, NAVY);
-  c.text('STEP ANALYSIS', tx2 + 34, cardY + 104, 3, MUTED);
-
-  c.text('LOCAL-FIRST - OFFLINE - NO TRACKING', tx, 720, 4, TEAL);
-  c.text('FREE + OPEN SOURCE - NO ACCOUNTS - NO TELEMETRY', tx, 766, 3, MUTED);
-
-  // Bottom tagline
-  c.fillRect(84, 824, W - 168, 2, BORDER);
-  c.text('EVERY MISTAKE IS AN OPPORTUNITY TO UNDERSTAND', 84, 846, 4, NAVY);
-  return c;
-}
-
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Axiom app icon">
   <rect width="512" height="512" rx="108" fill="#173047"/>
   <circle cx="82" cy="440" r="112" fill="#187D78" opacity="0.28"/>
@@ -315,8 +272,3 @@ for (const size of [192, 512]) {
 
 fs.writeFileSync(path.join(OUT_DIR, 'icon.svg'), ICON_SVG, 'utf8');
 console.log('wrote public/icons/icon.svg');
-
-const preview = buildSocialPreview();
-const previewFile = path.join(OUT_DIR, 'social-preview.png');
-fs.writeFileSync(previewFile, encodePng(1600, 900, preview.data));
-console.log('wrote public/icons/social-preview.png (1600x900)');

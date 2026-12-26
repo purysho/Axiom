@@ -43,6 +43,7 @@ describe('Release artifact contract (single source of truth)', () => {
     expect(pkg.main).toBe('electron/main.cjs');
     expect(pkg.scripts?.['test:e2e']).toBeTruthy();
     expect(pkg.scripts?.['capture:screenshots']).toBeTruthy();
+    expect(pkg.scripts?.['capture:brand']).toBeTruthy();
     expect(pkg.scripts?.['typecheck']).toBeTruthy();
 
     // electron-builder.yml
@@ -122,6 +123,14 @@ describe('Release artifact contract (single source of truth)', () => {
     expect([...buf.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
     expect(buf.readUInt32BE(16)).toBe(1600);
     expect(buf.readUInt32BE(20)).toBe(900);
+
+    // README hero: 1600×720 PNG rendered by `npm run capture:brand` and linked at the top of the README.
+    const heroRel = 'docs/assets/hero.png';
+    expect(read('README.md')).toContain(`](${heroRel})`);
+    const hero = fs.readFileSync(path.join(ROOT, heroRel));
+    expect([...hero.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    expect(hero.readUInt32BE(16)).toBe(1600);
+    expect(hero.readUInt32BE(20)).toBe(720);
 
     const manifest = JSON.parse(read('public/manifest.webmanifest')) as {
       name: string;

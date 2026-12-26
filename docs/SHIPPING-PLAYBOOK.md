@@ -37,7 +37,7 @@ Mirrored in:
 ## 3. Workflows
 
 - [x] `.github/workflows/ci.yml` — web job: `npm ci` → typecheck → content validation → unit tests → build → service-worker cache check; separate browser job: `npx playwright install --with-deps chromium` then `npm run test:e2e` against production `dist/`; Playwright report uploaded on failure. `ELECTRON_SKIP_BINARY_DOWNLOAD: "1"` on web-only jobs.
-- [x] `.github/workflows/pages.yml` — deploys `dist/` to GitHub Pages on `main` (Pages source must be set to "GitHub Actions" once by the owner).
+- [x] `.github/workflows/pages.yml` — deploys `dist/` to GitHub Pages on `main` (owner set **Pages → Source: GitHub Actions** on 26 Dec 2026; manual dispatch run `51907637139` succeeded and <https://purysho.github.io/Axiom/> returns HTTP 200).
 - [x] `.github/workflows/desktop-release.yml` — Windows (nsis x64), macOS arm64 (`macos-15` arm64 runner) and x64 (`macos-15-intel`), Linux (AppImage + deb x64); each job builds on its native runner, runs the unpacked app with `--smoke` (hidden window, must print `AXIOM_SMOKE_OK` and exit 0), then collects the exact filename.
 
 ## 4. Browser tests
@@ -45,33 +45,37 @@ Mirrored in:
 - [x] `playwright.config.js`: `testDir: './tests'`, `testMatch: /e2e\.spec\.js/`, base URL `http://127.0.0.1:4173`, webServer `node scripts/serve-dist.mjs` (`reuseExistingServer: false`), viewport 1280×800.
 - [x] `tests/e2e.spec.js` covers: exact `h1`/heading "Axiom" (collision check with `exact: true`), zero external requests, no console/page errors, UC03 `3/7` → `candidate` → probe → `supported`, UC04 `4x + 3 = 28` / `4x = 25` → First error + Consistent with prev, alternative valid method accepted, download panel six URLs + status note, freeze revision increments (`Frozen r1` → `Frozen r2`).
 - [x] `scripts/serve-dist.mjs` serves the production `dist/` fallback; `npm run build` is required first (CI builds before e2e).
-- [x] **Run in a Linux sandbox job (Chromium headless shell, Playwright 1.66.1)** after `npx playwright install --with-deps chromium`: `npm run build` then `npx playwright test` → **5 passed (3.3s)**, exit 0. GitHub Actions CI remains the authoritative e2e run. `HANDOFF.md` records the exact output.
+- [x] **Run in a Linux sandbox job (Chromium headless shell, Playwright 1.66.1)** after `npx playwright install --with-deps chromium`: `npm run build` then `npx playwright test` → **5 passed (3.3s)**, exit 0. GitHub Actions CI remains the authoritative e2e run, and push run `51906744233` on `main` passed both the web job and the Playwright e2e job. `HANDOFF.md` records the exact output.
 
-## 5. Icons and social preview
+## 5. Brand artwork — PWA icons, README hero and social preview
 
-- [x] `scripts/generate-icons.mjs` (`npm run generate:icons`) generates `public/icons/icon-192.png`, `icon-512.png`, `icon.svg` and `public/icons/social-preview.png` at **1600×900**, using pure Node (zlib PNG encoder, no dependencies).
-- [x] `tests/release-contract.test.ts` asserts the PNG header, 1600×900 dimensions and manifest icon files.
+- [x] `scripts/generate-icons.mjs` (`npm run generate:icons`) generates `public/icons/icon-192.png`, `icon-512.png` and `icon.svg` using pure Node (zlib PNG encoder, no dependencies). It no longer writes `social-preview.png`.
+- [x] `scripts/templates/brand.html` holds two cards in Axiom's product palette (navy `#173047`, cream `#F7F5EF`, teal `#187D78`, amber `#E9B44C`): `#hero` at 1600×720 and `#social` at 1600×900, with the brand lockup, an exercise-book grid background and the real Student Player capture in a browser frame. Local system fonts and repository images only — no network requests.
+- [x] `scripts/capture-brand.mjs` (`npm run capture:brand`, Playwright/Chromium) renders `#hero` to `docs/assets/hero.png` (1600×720) and `#social` to `public/icons/social-preview.png` (1600×900), asserting each card's rendered box size before writing. Prerequisites: `docs/screenshots/student-diagnosis.jpg` (from `npm run capture:screenshots`) and `public/icons/icon.svg`.
+- [x] `tests/release-contract.test.ts` asserts the `capture:brand` script, the README hero link, the 1600×720 hero PNG header/dimensions, the 1600×900 social preview PNG header/dimensions and the manifest icon files.
 - [ ] Owner: upload `public/icons/social-preview.png` in the GitHub repository's About panel (social preview cannot be set from workflows with the default token).
 
-## 6. README
+## 6. README (EduBoard-style front page)
 
-- [x] Title, one-line pitch, live URL, status/version, hero image `public/icons/social-preview.png`.
-- [x] Badges with download links: Windows text-only (`Windows_x64`, `#0067c0`, **no logo**), macOS `logo=apple`, Linux AppImage `logo=linux` on `#fcc624`, Debian `logo=debian` on `#a80030`; `for-the-badge` style.
-- [x] Status note: download links return **404 until the `v0.1.0` tag is pushed**; links are release-first, buttons-second.
-- [x] Real screenshot table in `README.md` from four actual 1280×800 captures in `docs/screenshots/` (`student-diagnosis.jpg`, `teacher-studio.jpg`, `coverage.jpg`, `classroom-mode.jpg`), produced by `npm run capture:screenshots` against the production `dist/` in Chromium. Regenerate with that command; do not hand-edit or fabricate captures.
-- [x] First-launch notes (unsigned SmartScreen / Gatekeeper / `chmod +x`), baseline rules review-pending warning, docs links, licence.
+- [x] `# Axiom` title, one-line pitch ("Every mistake is an opportunity to understand."), plain description, hero image `docs/assets/hero.png` immediately after the intro, and a "**Try it:**" line linking the live web app, the help doc and the Download section.
+- [x] Audience sections: **For students**, **For teachers**, **For the classroom**.
+- [x] `## Download`: badges with download links — Windows text-only (`Windows_x64`, `#0067c0`, **no logo**), macOS `logo=apple`, Linux AppImage `logo=linux` on `#fcc624`, Debian `logo=debian` on `#a80030`; `for-the-badge` style. Status note directly below the badges: download links return **404 until the `v0.1.0` tag is pushed**; links are release-first, buttons-second.
+- [x] Screenshot grid from four actual 1280×800 captures in `docs/screenshots/` (`student-diagnosis.jpg`, `teacher-studio.jpg`, `coverage.jpg`, `classroom-mode.jpg`), produced by `npm run capture:screenshots` against the production `dist/` in Chromium. The hero and social preview are derived from the real capture by `npm run capture:brand`. Regenerate with those commands; do not hand-edit or fabricate captures.
+- [x] `## Everyday use`, "What is inside", the five engines, exactness/safety, baseline review-pending warning, Development, Documentation, Licence, and the `<!-- purysho-education-collection -->` footer linking the [classroom tool catalogue](https://purysho.github.io/#tools) and <https://github.com/purysho>.
+- [x] First-launch notes (unsigned SmartScreen / Gatekeeper / `chmod +x`), docs links, licence: code MIT in `LICENSE`; proposed CC BY 4.0 content note in `docs/CONTENT-LICENCE.md` (keeps `LICENSE` pure MIT so GitHub detects MIT instead of "Other").
 
 ## 7. Repo hygiene (handoff ZIP allowlist)
 
-Included: `.github/`, `docs/`, `electron/`, `marketing/` (not created — nothing to ship yet), `public/`, `scripts/`, `tests/`, `src/`, `.gitignore`, `CHANGELOG.md`, `CONTRIBUTING.md`, `HANDOFF.md`, `LICENSE`, `README.md`, `SECURITY.md`, `electron-builder.yml`, `index.html`, `package.json`, `package-lock.json`, `playwright.config.js`, `release.mjs`, `tsconfig.json`, `vite.config.ts`, `vitest.config.*` (test config lives in `vite.config.ts`), `docs/SHIPPING-PLAYBOOK.md`.
+Included: `.github/`, `docs/` (including `docs/assets/hero.png`, `docs/CONTENT-LICENCE.md`, `docs/SHIPPING-PLAYBOOK.md` and the four real `docs/screenshots/*.jpg`), `electron/`, `public/` (manifest + icons + social preview), `scripts/` (including `templates/brand.html` and `capture-brand.mjs`), `tests/`, `src/`, `.gitignore`, `CHANGELOG.md`, `CONTRIBUTING.md`, `HANDOFF.md`, `LICENSE`, `README.md`, `SECURITY.md`, `electron-builder.yml`, `index.html`, `package.json`, `package-lock.json`, `playwright.config.js`, `release.mjs`, `tsconfig.json`, `vite.config.ts` (`marketing/` is not created — nothing to ship yet; test config lives in `vite.config.ts`).
 
-Excluded: `node_modules/`, `dist/`, `release/`, `test-results/`, `playwright-report/`, `wrangler.jsonc`, `freecode.jsonc`, `*.zip`, `*.log`, `AGENTS.md` (workspace file), `docs/screenshots/` unless real captures exist.
+Excluded: `node_modules/`, `dist/`, `release/`, `out/`, `coverage/`, `test-results/`, `playwright-report/`, `artifacts/`, `wrangler.jsonc`, `freecode.jsonc`, `.freecode-source-ready`, `*.zip`, `*.log`, `.env*`, `AGENTS.md` (workspace file), `uploads/`.
 
-The handoff ZIP build asserts these rules against the archive itself (integrity, forbidden absent, required present).
+The handoff ZIP build asserts these rules against the archive itself (integrity, forbidden absent, required present, brand PNG dimensions).
 
 ## 8. Honest reporting
 
-- Never state e2e is green without a run printing it. The e2e suite printed `5 passed (3.3s)` on chromium in a Linux sandbox job using `npx playwright install --with-deps chromium`; CI re-runs it on every push and pull request and is authoritative.
+- Never state e2e is green without a run printing it. The e2e suite printed `5 passed (3.3s)` on chromium in a Linux sandbox job using `npx playwright install --with-deps chromium`; CI re-runs it on every push and pull request and is authoritative (push run `51906744233` on `main`: web job and Playwright e2e job both passed).
+- GitHub state (26 Dec 2026): repository public at `purysho/Axiom`, `main` at commit `7323566`; Pages live (`https://purysho.github.io/Axiom/` → HTTP 200); Pages dispatch run `51907637139` succeeded; Desktop Release dispatch run `51907650419` built Windows x64, macOS arm64, macOS x64 and Linux AppImage + `.deb` and passed `--smoke` on the native runners (candidate artifacts only). The original push-triggered Pages run `51906744145` failed at `configure-pages` before Pages was enabled — re-run it or let the next push supersede it. 0 tags / 0 releases: the six download URLs still return 404 until `v0.1.0` is pushed. About description/topics and the social preview upload are still owner actions; GitHub currently detects the licence as "Other" until the `LICENSE` split is pushed.
 - Native installers cannot be built in a Linux-only environment; the Desktop Release workflow builds them on native runners. Unsigned status is documented everywhere.
 - The Electron `--smoke` launch check has not been run in the authoring sandbox (the Electron binary is skipped there); the Desktop Release workflow runs it on each native runner before collecting artifacts.
 - Baseline rules remain labelled review-pending; nothing in the repo claims educator approval.
