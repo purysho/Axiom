@@ -21,12 +21,15 @@ updates:
           - "@types/react"
           - "@types/react-dom"
     ignore:
-      # Electron and electron-builder majors can change desktop behaviour and
-      # artifact names; upgrade them deliberately, not through an automatic PR.
-      - dependency-name: electron
-        update-types:
-          - version-update:semver-major
-      - dependency-name: electron-builder
+      # Major upgrades are deliberate migrations, not automatic PRs: they can
+      # change peer dependencies (vite + @vitejs/plugin-react), Node engine or
+      # types ranges (@types/node, vite), compiler checks (typescript), the UI
+      # runtime (react + @types/react) or native desktop behaviour (electron,
+      # electron-builder). Dependabot keeps proposing minor and patch updates
+      # every week; bump a major by hand when you can run the full typecheck,
+      # unit test, e2e and Desktop Release checks with it. This ignore rule
+      # affects version updates only — Dependabot security updates are separate.
+      - dependency-name: "*"
         update-types:
           - version-update:semver-major
 
