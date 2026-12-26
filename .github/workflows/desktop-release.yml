@@ -1,0 +1,311 @@
+name: Desktop Release
+
+# Trigger policy (docs/release.md):
+#   workflow_dispatch  -> builds candidate installers as workflow artifacts ONLY. Never creates a Release.
+#   push tag v*        -> same build, then a final job verifies SHA256SUMS.txt and publishes the Release.
+# A published tag/Release is never overwritten: delete the bad release, bump the version, push a new tag.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  gate:
+    name: Version & tag gate
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Verify tag matches package.json and no Release already exists
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version v${VERSION}. Bump the version in package.json and src/config/release.ts, then push the matching tag."
+              exit 1
+            fi
+            if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              echo "::error::Release ${GITHUB_REF_NAME} already exists. Published releases are never overwritten: delete the bad release, bump the version and push a new tag."
+              exit 1
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "workflow_dispatch run: building candidate installers only. No GitHub Release will be created."
+          fi
+          node release.mjs --check
+
+  unit:
+    name: Typecheck, tests & build
+    needs: gate
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  windows:
+    name: Windows x64 installer
+    needs: [gate, unit]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Build NSIS installer
+        run: npx electron-builder --win nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Smoke test unpacked app (hidden window)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path release -Recurse -Filter "Axiom.exe" |
+            Where-Object { $_.FullName -notmatch "Setup" } |
+            Select-Object -First 1
+          if (-not $exe) { Write-Error "Unpacked Axiom.exe not found under release/"; exit 1 }
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--smoke" -PassThru -Wait `
+            -RedirectStandardOutput "smoke.out.log" -RedirectStandardError "smoke.err.log"
+          Get-Content "smoke.out.log" -ErrorAction SilentlyContinue
+          Get-Content "smoke.err.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { Write-Error "Smoke test failed with exit code $($p.ExitCode)"; exit 1 }
+
+      - name: Collect Windows artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          $artifact = "release/Axiom-Windows-x64-Setup.exe"
+          if (-not (Test-Path $artifact)) { Write-Error "Expected artifact missing: $artifact"; exit 1 }
+          Copy-Item $artifact "out/Axiom-Windows-x64-Setup.exe"
+          Get-Item "out/Axiom-Windows-x64-Setup.exe" | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact-windows-x64
+          path: out/Axiom-Windows-x64-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-arm64:
+    name: macOS arm64 DMG (Apple silicon runner)
+    needs: [gate, unit]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Build DMG (arm64, unsigned)
+        run: npx electron-builder --mac dmg --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Smoke test unpacked app (hidden window)
+        run: |
+          APP_BIN="$(find release -type f -path '*.app/Contents/MacOS/Axiom' | head -n 1)"
+          if [ -z "${APP_BIN}" ]; then echo "::error::Unpacked Axiom.app binary not found"; exit 1; fi
+          echo "Smoke testing ${APP_BIN}"
+          "${APP_BIN}" --smoke
+
+      - name: Collect macOS arm64 artifact
+        run: |
+          mkdir -p out
+          ARTIFACT="release/Axiom-macOS-arm64.dmg"
+          if [ ! -f "${ARTIFACT}" ]; then echo "::error::Expected artifact missing: ${ARTIFACT}"; ls -la release; exit 1; fi
+          cp "${ARTIFACT}" "out/Axiom-macOS-arm64.dmg"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact-macos-arm64
+          path: out/Axiom-macOS-arm64.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-x64:
+    name: macOS x64 DMG (Intel runner)
+    needs: [gate, unit]
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Build DMG (x64, unsigned)
+        run: npx electron-builder --mac dmg --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Smoke test unpacked app (hidden window)
+        run: |
+          APP_BIN="$(find release -type f -path '*.app/Contents/MacOS/Axiom' | head -n 1)"
+          if [ -z "${APP_BIN}" ]; then echo "::error::Unpacked Axiom.app binary not found"; exit 1; fi
+          echo "Smoke testing ${APP_BIN}"
+          "${APP_BIN}" --smoke
+
+      - name: Collect macOS x64 artifact
+        run: |
+          mkdir -p out
+          ARTIFACT="release/Axiom-macOS-x64.dmg"
+          if [ ! -f "${ARTIFACT}" ]; then echo "::error::Expected artifact missing: ${ARTIFACT}"; ls -la release; exit 1; fi
+          cp "${ARTIFACT}" "out/Axiom-macOS-x64.dmg"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact-macos-x64
+          path: out/Axiom-macOS-x64.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux AppImage + .deb (x64)
+    needs: [gate, unit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Build AppImage and deb
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Smoke test unpacked app (virtual display)
+        run: |
+          BIN="$(find release -type f -path '*/linux-unpacked/*' -executable | grep -E '/(Axiom|axiom)$' | head -n 1)"
+          if [ -z "${BIN}" ]; then echo "::error::Unpacked Linux binary not found"; ls -la release; exit 1; fi
+          echo "Smoke testing ${BIN}"
+          if ! command -v xvfb-run >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb; fi
+          xvfb-run -a "${BIN}" --smoke --no-sandbox
+
+      - name: Collect Linux artifacts
+        run: |
+          mkdir -p out
+          for ARTIFACT in Axiom-Linux-x64.AppImage Axiom-Linux-x64.deb; do
+            if [ ! -f "release/${ARTIFACT}" ]; then echo "::error::Expected artifact missing: release/${ARTIFACT}"; ls -la release; exit 1; fi
+            cp "release/${ARTIFACT}" "out/${ARTIFACT}"
+          done
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artifact-linux-x64
+          path: |
+            out/Axiom-Linux-x64.AppImage
+            out/Axiom-Linux-x64.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish Release (tags only)
+    needs: [gate, windows, macos-arm64, macos-x64, linux]
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble release directory
+        run: |
+          mkdir -p release-assets
+          cp artifacts/artifact-windows-x64/Axiom-Windows-x64-Setup.exe release-assets/
+          cp artifacts/artifact-macos-arm64/Axiom-macOS-arm64.dmg release-assets/
+          cp artifacts/artifact-macos-x64/Axiom-macOS-x64.dmg release-assets/
+          cp artifacts/artifact-linux-x64/Axiom-Linux-x64.AppImage release-assets/
+          cp artifacts/artifact-linux-x64/Axiom-Linux-x64.deb release-assets/
+          ls -la release-assets
+
+      - name: Generate SHA256SUMS.txt
+        run: node release.mjs --write-sums release-assets
+
+      - name: Verify SHA256SUMS.txt against the archived files
+        run: |
+          cat release-assets/SHA256SUMS.txt
+          node release.mjs --verify release-assets
+
+      - name: Upload verified release candidate (workflow artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-release-candidate
+          path: release-assets/*
+          retention-days: 14
+
+      - name: Publish Release (tags only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::error::Release ${GITHUB_REF_NAME} already exists. Refusing to overwrite."
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" release-assets/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Axiom ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --latest

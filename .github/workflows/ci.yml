@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Typecheck, unit tests & build
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (from lockfile)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Validate baseline content pack
+        run: npm run validate:content
+
+      - name: Unit, property & release-contract tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify generated service worker cache name includes the app version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          test -f dist/sw.js
+          grep -q "axiom-${VERSION}-" dist/sw.js
+          echo "dist/sw.js uses cache prefix axiom-${VERSION}-"
+
+      - name: Upload production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-dist
+          path: dist
+          retention-days: 7
+
+  e2e:
+    name: Playwright e2e (production dist)
+    runs-on: ubuntu-latest
+    needs: web
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (from lockfile)
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Install Chromium with system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright e2e against dist/ (served by scripts/serve-dist.mjs)
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7

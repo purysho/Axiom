@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+release/
+out/
+*.tsbuildinfo
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Local env / logs / archives
+.env
+.env.*
+*.log
+*.zip
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Agent workspace files (never pushed)
+AGENTS.md
+wrangler.jsonc
+freecode.jsonc
