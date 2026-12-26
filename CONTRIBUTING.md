@@ -19,6 +19,7 @@ npm run typecheck
 npm test
 npm run build
 npm run validate:content
+npm run review:pack     # regenerate docs/review/baseline-review-pack.html after content edits
 # browser e2e (needs Chromium):
 npx playwright install --with-deps chromium
 npm run test:e2e
@@ -38,7 +39,9 @@ Rules are content, not code. A rule needs:
 - a seeded counterexample/guard test and, where relevant, a probe fixture proving candidate vs. supported vs. contradicted behaviour;
 - status `baseline-seed` / `draft` until a named mathematics educator and a named pedagogy reviewer approve it. Public content packs only accept `status: "reviewed"` with both approvals.
 
-Changing a rule changes coverage claims — update `Coverage` data and `docs/DECISIONS.md` if the rule count changes.
+Changing a rule changes coverage claims — update `Coverage` data and `docs/DECISIONS.md` if the rule count changes. Then run `npm run review:pack` so `docs/review/baseline-review-pack.html` matches the content: `tests/review-pack.test.ts` fails when the committed pack is stale. Never hand-edit the generated HTML.
+
+Review is recorded only through the process in [`docs/review/README.md`](docs/review/README.md): both reviewers approve a rule in writing (signed copies stay in the owner's private records; the public repo records only roles or initials, date and rule IDs), then `src/content/rules.ts` is updated. A rule with no coded guard cannot enter a public reviewed pack.
 
 ## Changing the release contract
 
@@ -51,6 +54,7 @@ If the five artifact filenames or the version must change:
 
 ## Pull requests
 
+- Use the pull-request template (`.github/pull_request_template.md`) and the issue templates (bug report, feature or content request, classroom pilot / content feedback).
 - Keep changes focused; describe what changed, how you verified it, and what remains unchecked (for example native installers or real-device accessibility).
 - State honestly which commands you ran. If you could not run Playwright locally, say so — CI is authoritative.
 - By contributing code you agree it is licensed under MIT ([`LICENSE`](LICENSE)); by contributing original educational content you agree it is licensed under CC BY 4.0 as a proposed baseline ([`docs/CONTENT-LICENCE.md`](docs/CONTENT-LICENCE.md), ADR-007).

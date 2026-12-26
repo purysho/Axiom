@@ -5,6 +5,12 @@ All notable changes to Axiom are recorded here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- Post-release download copy: README and the in-app Download panel now point at the latest published GitHub Release and explain a **404** as "the release is still publishing or that asset is missing", instead of the pre-tag "404 by design" wording. The README adds a **Verify your download** block with SHA-256 commands for PowerShell, macOS and Linux, and `docs/release.md` gains a "Verifying downloads" section.
+- Printable baseline content review pack: `npm run review:pack` (`scripts/build-review-pack.mjs`) renders `docs/review/baseline-review-pack.html` from `src/content/rules.ts` and `src/content/objectives.ts` through Vite's SSR loader. It is deterministic (content fingerprint in `data-fingerprint`), self-contained (no scripts, no network requests, local system fonts), has A4 print CSS, per-rule evidence / probe / intervention / curriculum-mapping cards and a sign-off sheet for the two reviewers. `docs/review/README.md` documents the sign-off process.
+- `tests/review-pack.test.ts` (2 tests): fails if the committed pack is stale against `src/content`, embeds a script or external URL, or drops the explicit "not evidence of review", "review pending" or no-coded-guard warnings.
+- Human-follow-up kits: `docs/CLASSROOM-PILOT.md` (25–30 minute pilot plan, observation notes, feedback questions, privacy rules, what one session can and cannot show) and `docs/ACCESSIBILITY.md` (status **not audited**; 10-row manual WCAG 2.2 AA checklist and result table).
+- Repository maintenance files: `.github/dependabot.yml` (weekly grouped npm and GitHub Actions updates; Electron and electron-builder majors ignored), issue templates (bug report, feature/content request, classroom pilot/content feedback) and a pull-request template.
+- Release-contract assertions for the new download-panel wording (`latest published GitHub Release` present, `Before tagging` absent) and e2e assertions for the same copy.
 - EduBoard-style README front page: hero banner, one-line pitch, "Try it" line, For students / For teachers / For the classroom sections, real screenshot grid, Download badges + table, Everyday use, architecture, licence and the Purysho education collection footer. Release-contract badge URLs, the six download links and the 404-until-`v0.1.0` status note are unchanged.
 - Brand artwork pipeline: `scripts/templates/brand.html` (two cards, 1600×720 hero and 1600×900 social preview) rendered by `scripts/capture-brand.mjs` (`npm run capture:brand`, Playwright/Chromium) from real production captures into `docs/assets/hero.png` and `public/icons/social-preview.png`.
 - `docs/CONTENT-LICENCE.md`: proposed CC BY 4.0 note for original educational content (ADR-007 pending).
@@ -19,6 +25,10 @@ All notable changes to Axiom are recorded here. The format follows [Keep a Chang
 - Content-pack validator (`src/content/pack.ts`), Web Worker for bounded exercise generation with stale-result ignoring and timeout fallback, SVG/PNG item card export, in-app desktop download panel.
 
 ### Changed
+- GitHub Actions bumped to current Node-24 majors after checking each action's `action.yml`: `actions/checkout@v7` (v7.0.1), `actions/setup-node@v7` (v7.2.0), `actions/configure-pages@v6` (v6.0.0), `actions/upload-pages-artifact@v5` (v5.0.1), `actions/deploy-pages@v5` (v5.0.1), `actions/upload-artifact@v7` (v7.0.2) and `actions/download-artifact@v8` (v8.0.2). The inputs in use (`node-version`, `cache`, `name`, `path`, `if-no-files-found`, `retention-days`) are compatible. The tag-only Publish job — which uses `download-artifact@v8` without `name` — has not run yet; its first run is the first `v*` tag.
+- README release status, Documentation list, project layout and Development commands updated for the review pack, review process, classroom pilot kit and accessibility checklist.
+- `docs/release.md` download-badge section now describes release links generically (latest published Release; 404 while publishing or if an asset is missing). All six `releaseDownloadUrl(...)` links, every badge URL and the `404` substring stay asserted by `tests/release-contract.test.ts`.
+- `docs/DECISIONS.md`, `docs/SHIPPING-PLAYBOOK.md` and `HANDOFF.md` synchronised with the live GitHub state (`main` at `7207c9a`, Pages + CI green, licence detected as MIT, 0 tags / 0 releases).
 - `npm run generate:icons` now generates PWA icons only; it no longer overwrites `public/icons/social-preview.png`.
 - `LICENSE` is pure MIT again — the appended content note moved to `docs/CONTENT-LICENCE.md` so GitHub detects MIT instead of "Other".
 

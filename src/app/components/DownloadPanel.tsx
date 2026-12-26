@@ -24,7 +24,7 @@ export const DownloadPanel: React.FC = () => (
           </a>
         </p>
       </div>
-      <span className="badge badge-amber">Pre-release · links go live on tag v{APP_VERSION}</span>
+      <span className="badge badge-amber">Technical preview · published from GitHub Releases</span>
     </div>
 
     <div className="row">
@@ -56,10 +56,11 @@ export const DownloadPanel: React.FC = () => (
     </div>
 
     <div className="feedback small">
-      <strong>Before tagging:</strong> every download URL above and in the README returns 404 by design until a matching{' '}
-      <code>v{APP_VERSION}</code> tag publishes the Release (contract verified against{' '}
-      {ALL_RELEASE_FILENAMES.length} release files). Installers are unsigned: Windows shows SmartScreen (“More info → Run anyway”);
-      macOS needs right-click → Open; Linux AppImage needs <code>chmod +x</code>. No signature is claimed.
+      <strong>Downloads:</strong> every link above opens the latest published GitHub Release (the contract is verified against{' '}
+      {ALL_RELEASE_FILENAMES.length} release files, and the Release carries a SHA-256 for each installer). If a link returns 404,
+      the release may still be publishing or that asset is missing — the web app above works offline in the meantime. Installers are
+      unsigned: Windows shows SmartScreen (“More info → Run anyway”); macOS needs right-click → Open; Linux AppImage needs{' '}
+      <code>chmod +x</code>. No signature is claimed.
     </div>
   </section>
 );

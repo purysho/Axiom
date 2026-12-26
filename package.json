@@ -21,6 +21,7 @@
     "capture:brand": "node scripts/capture-brand.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
     "validate:content": "node scripts/validate-content.mjs",
+    "review:pack": "node scripts/build-review-pack.mjs",
     "check:release": "node release.mjs --check",
     "desktop:pack": "npm run build && electron-builder --dir --publish never",
     "desktop:dist": "npm run build && electron-builder --publish never"

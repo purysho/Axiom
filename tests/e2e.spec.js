@@ -115,8 +115,9 @@ test.describe('Axiom production build (dist/)', () => {
 
     const panel = page.locator('section[aria-label="Download Axiom desktop app"]');
     await expect(panel).toBeVisible();
-    await expect(panel).toContainText('Pre-release · links go live on tag v0.1.0');
-    await expect(panel).toContainText('returns 404 by design');
+    await expect(panel).toContainText('Technical preview · published from GitHub Releases');
+    await expect(panel).toContainText('opens the latest published GitHub Release');
+    await expect(panel).toContainText('If a link returns 404');
 
     const pills = panel.locator('a.dl-pill');
     await expect(pills).toHaveCount(DOWNLOAD_FILES.length);

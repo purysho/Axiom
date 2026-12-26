@@ -52,7 +52,7 @@ Regenerate the screenshots with `npm run build`, `npx playwright install chromiu
 [![Linux AppImage](https://img.shields.io/badge/Linux_AppImage-v0.1.0-fcc624?style=for-the-badge&labelColor=173047&logo=linux&logoColor=white)](https://github.com/purysho/Axiom/releases/latest/download/Axiom-Linux-x64.AppImage)
 [![Debian x64](https://img.shields.io/badge/Debian_x64-v0.1.0-a80030?style=for-the-badge&labelColor=173047&logo=debian&logoColor=white)](https://github.com/purysho/Axiom/releases/latest/download/Axiom-Linux-x64.deb)
 
-**Release status — read before clicking.** These buttons are wired to the release contract, but a download only exists after the first matching tag (`v0.1.0`) is pushed and the Desktop Release workflow finishes. Until then every link below returns **404 by design** — use the [live web app](https://purysho.github.io/Axiom/) instead.
+**Release status.** The badges above and the table below point at the [latest published GitHub Release](https://github.com/purysho/Axiom/releases/latest) (`v0.1.0`, technical preview). If a link returns **404**, the release is still publishing or that asset is missing — use the [live web app](https://purysho.github.io/Axiom/) in the meantime.
 
 | Platform | Architecture | File | First-launch note |
 |---|---|---|---|
@@ -62,6 +62,14 @@ Regenerate the screenshots with `npm run build`, `npx playwright install chromiu
 | Linux | x64 | [Axiom-Linux-x64.AppImage](https://github.com/purysho/Axiom/releases/latest/download/Axiom-Linux-x64.AppImage) | `chmod +x Axiom-Linux-x64.AppImage` before launching |
 | Debian / Ubuntu | x64 | [Axiom-Linux-x64.deb](https://github.com/purysho/Axiom/releases/latest/download/Axiom-Linux-x64.deb) | `sudo apt install ./Axiom-Linux-x64.deb` |
 | Checksums | — | [SHA256SUMS.txt](https://github.com/purysho/Axiom/releases/latest/download/SHA256SUMS.txt) | SHA-256 for all five installers, generated and verified in CI |
+
+**Verify your download.** Before running an installer, compare its SHA-256 with the matching line in `SHA256SUMS.txt` from the same Release:
+
+| Platform | Command |
+|---|---|
+| Windows (PowerShell) | `Get-FileHash .\Axiom-Windows-x64-Setup.exe -Algorithm SHA256` |
+| macOS | `shasum -a 256 Axiom-macOS-arm64.dmg` (or `Axiom-macOS-x64.dmg`) |
+| Linux | `sha256sum Axiom-Linux-x64.AppImage` (or `sha256sum -c SHA256SUMS.txt` in a folder holding all six files) |
 
 Installers are **unsigned** until a signing budget exists ([ADR-010](docs/adr/README.md)); no signature is claimed. The same five filenames appear in [`electron-builder.yml`](electron-builder.yml), [`.github/workflows/desktop-release.yml`](.github/workflows/desktop-release.yml), [`src/config/release.ts`](src/config/release.ts) (which drives the in-app download panel), this README and [`tests/release-contract.test.ts`](tests/release-contract.test.ts). Run `npm run check:release` to detect drift.
 
@@ -103,6 +111,8 @@ Installers are **unsigned** until a signing budget exists ([ADR-010](docs/adr/RE
 
 The 11 misconception rules and their curriculum mappings are **baseline seed content** (`status: "baseline-seed"`, `review: { math: "pending", pedagogy: "pending" }`). They are useful for exploring the workbench but they are **not** reviewed curriculum content and the public content-pack validator refuses to promote them until a mathematics educator and a pedagogy reviewer sign off. Evidence states M0–M4 are heuristics pending educator calibration, not calibrated mastery percentages.
 
+The printable [baseline review pack](docs/review/baseline-review-pack.html) gathers all 11 rules, probes, interventions and mappings with a sign-off sheet for the two reviewers; the [review process](docs/review/README.md) explains what approval changes in `src/content/rules.ts`.
+
 Open decisions (rule count, Electron confirmation, licensing/name clearance, release signing) and what is needed from the owner first are tracked in [`docs/DECISIONS.md`](docs/DECISIONS.md); decisions and reversal paths are in [`docs/adr/README.md`](docs/adr/README.md).
 
 ## Development
@@ -119,6 +129,7 @@ npm run validate:content
 npm run test:e2e        # Playwright against dist/ served by scripts/serve-dist.mjs (build first)
 npm run generate:icons  # regenerate PWA icons only (pure Node)
 npm run capture:brand   # re-render docs/assets/hero.png + public/icons/social-preview.png from real captures
+npm run review:pack     # regenerate docs/review/baseline-review-pack.html from src/content
 ```
 
 Desktop shell (provisional Electron target, [ADR-002](docs/adr/README.md)):
@@ -143,11 +154,12 @@ src/workers/     Web Worker for bounded generation + typed client
 src/storage/     IndexedDB backend, legacy migration, attempt merge
 src/app/         React UI (Student, Teacher, Classroom, Coverage)
 electron/        desktop shell (main + minimal preload)
-scripts/         serve-dist, icon generator, screenshot + brand-card capture, content validation
+scripts/         serve-dist, icon generator, screenshot + brand-card capture, content validation, review pack
   templates/     brand.html (README hero 1600×720, social preview 1600×900)
 tests/           Vitest suites + Playwright e2e spec
-docs/            decisions, ADRs, release contract, help, shipping checklist
+docs/            decisions, ADRs, release contract, help, shipping checklist, pilot + accessibility kits
   assets/        hero.png (README hero)
+  review/        baseline-review-pack.html (generated) + review process
   screenshots/   real 1280×800 captures of the production build
 ```
 
@@ -165,6 +177,10 @@ docs/            decisions, ADRs, release contract, help, shipping checklist
 - [Release contract](docs/release.md)
 - [Shipping checklist](docs/SHIPPING-PLAYBOOK.md)
 - [Handoff notes & honest limitations](HANDOFF.md)
+- [Baseline content review pack](docs/review/baseline-review-pack.html) — printable pack for mathematics and pedagogy reviewers (rules, probes, interventions, sign-off sheet)
+- [Review & sign-off process](docs/review/README.md)
+- [Classroom pilot kit](docs/CLASSROOM-PILOT.md) — session plan, observation notes and feedback questions
+- [Accessibility audit checklist](docs/ACCESSIBILITY.md) — WCAG 2.2 AA status and manual test script
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Licence

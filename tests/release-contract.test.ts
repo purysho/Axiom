@@ -80,6 +80,8 @@ describe('Release artifact contract (single source of truth)', () => {
     const panel = read('src/app/components/DownloadPanel.tsx');
     expect(panel).toContain('releaseDownloadUrl');
     expect(panel).toContain('ARTIFACTS');
+    expect(panel).toContain('latest published GitHub Release');
+    expect(panel).not.toContain('Before tagging');
     for (const name of EXPECTED_ARTIFACTS) expect(panel, 'DownloadPanel must not hardcode filenames').not.toContain(name);
 
     // e2e spec carries the same six filenames.
