@@ -2,55 +2,60 @@
 
 Axiom is a free, local-first diagnostic mathematics workbench built to AX-SRS-001 and the Shipping Playbook. It has no backend, no accounts, no telemetry, no CDNs, no external fonts and no paid APIs. The 11 included misconception rules are **baseline seed rules pending educator review** and are labelled as such throughout the app and documentation.
 
-## GitHub repository state and front-page review (26 December 2026, before the third push)
+## GitHub repository state (26 December 2026, after the first Release)
 
-Repository: <https://github.com/purysho/Axiom> — public, default branch `main`, latest commit `7207c9a` ("v0.0.2", pushed 06:44:59Z), **0 tags, 0 releases**.
+Repository: <https://github.com/purysho/Axiom> — public, default branch `main`, latest commit `9eee76a` ("v0.0.3", 07:09:57Z), **1 tag (`v0.1.0` → `9eee76a`), 1 release (`Axiom v0.1.0`, Latest, published 09:17:43Z)**.
 
 | Item | State |
 |---|---|
 | Licence | GitHub detects **MIT** (pure `LICENSE`; the content note lives in [`docs/CONTENT-LICENCE.md`](docs/CONTENT-LICENCE.md)) |
-| Pages | Live at <https://purysho.github.io/Axiom/> (HTTP 200); Pages run `51911019986` on `7207c9a` succeeded. The earlier failed run `51906744145` now reports success. |
-| CI on push | Run `51911019955` on `7207c9a` succeeded — web job and Playwright e2e job both green. |
-| Desktop Release | Last run: manual `workflow_dispatch` `51907650419` on `7323566` — Windows x64, macOS arm64, macOS x64 and Linux AppImage + `.deb` jobs built, ran the `--smoke` check and uploaded candidate artifacts. The **Publish** job was skipped as designed because the run was not a tag. |
-| About panel | Homepage `https://purysho.github.io/Axiom/` set; 11 topics set (`classroom`, `diagnostic-assessment`, `education`, `electron`, `local-first`, `mathematics`, `maths`, `offline-first`, `pwa`, `react`, `typescript`); description set **but with a typo**; social preview is not reported by the API — confirm `public/icons/social-preview.png` is uploaded. |
-| Downloads | 0 tags / 0 releases, so the six `releases/latest/download/...` URLs return **404** until `v0.1.0` is tagged and the workflow completes (the Windows installer URL was confirmed 404). |
-| This update | Written and verified in this workspace, **not pushed**. The refreshed `artifacts/Axiom-source.zip` applies it. |
+| Pages | Live at <https://purysho.github.io/Axiom/> (HTTP 200); Pages run `51913616951` on `9eee76a` succeeded with the bumped actions (configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5). |
+| CI on push | Run `51913616791` on `9eee76a` succeeded — web job and Playwright e2e job both green with checkout@v7, setup-node@v7 and upload-artifact@v7. |
+| Desktop Release | **Tag run `51926671080` on `v0.1.0` (`9eee76a`) succeeded** — 7/7 jobs green in order: Version & tag gate → Typecheck, tests & build → Linux AppImage + .deb, macOS x64 DMG, macOS arm64 DMG, Windows x64 installer → **Publish Release (tags only)**. The Publish job ran `actions/download-artifact@v8` without `name`, assembled the files, generated and verified `SHA256SUMS.txt`, and called `gh release create v0.1.0 … --latest`. Earlier runs: manual dispatch `51907650419` on `7323566` (candidates only, Publish skipped). |
+| Release | **Axiom v0.1.0** — tag `v0.1.0` on `9eee76a`; published 26 Dec 2026 09:17:43Z; **not a draft, not a pre-release**; `/releases/latest` resolves to it. Assets: `Axiom-Windows-x64-Setup.exe` (122,527,995 B), `Axiom-macOS-arm64.dmg` (122,828,103 B), `Axiom-macOS-x64.dmg` (126,970,161 B), `Axiom-Linux-x64.AppImage` (127,925,710 B), `Axiom-Linux-x64.deb` (102,605,856 B), `SHA256SUMS.txt` (445 B). |
+| About panel | Homepage `https://purysho.github.io/Axiom/` set; 11 topics set (`classroom`, `diagnostic-assessment`, `education`, `electron`, `local-first`, `mathematics`, `maths`, `offline-first`, `pwa`, `react`, `typescript`); **description fixed** — verified through the API: `Free, local-first diagnostic maths workbench: exact arithmetic, line-by-line working checks, and candidate-only misconception hints — never guessing. Web PWA + Electron desktop; no accounts, no telemetry, no CDNs.`; social preview is not reported by the API — confirm `public/icons/social-preview.png` is uploaded. |
+| Downloads | **All six `releases/latest/download/...` URLs return HTTP 200** (re-checked 26 Dec 2026 after the Release published). |
+| Dependabot | Live. It opened four **major** PRs right after the third push: #1 TypeScript 5→7 (CI fails at typecheck: side-effect CSS import), #2 @vitejs/plugin-react 4→6 and #3 Vite 6→8 (CI fails at `npm ci`: peer conflict), #4 @types/node 22→26 (CI passes). **All four are still open on GitHub**; none merged. `main` still carries the old Electron-only ignore. |
+| This workspace change | `.github/dependabot.yml` (ignore all npm semver-major updates) + docs sync to the release state — **not pushed**. The refreshed `artifacts/Axiom-source.zip` applies it; closing PRs #1–#4 afterwards is the last repo step. |
 
-### What the previous update fixed (now live)
+### Earlier updates (live on `main`)
 
-1. **About panel** — homepage, topics and description are now set by the owner (description has the typo described below).
+1. **About panel** — homepage, topics and description are now set by the owner (the description typo from the first version was fixed on 26 Dec 2026).
 2. **Licence detection** — `LICENSE` is pure MIT again and GitHub detects **MIT** (previously "Other" because the content note was appended).
 3. **README rebuilt in EduBoard style** — hero, "Try it" line, For students / For teachers / For the classroom, screenshot grid, Download, Everyday use, engines, baseline status, Development, Documentation, Licence and the education-collection footer.
 4. **Brand artwork** — `docs/assets/hero.png` (1600×720) and `public/icons/social-preview.png` (1600×900), rendered from the real Student Player capture by `npm run capture:brand`; `generate:icons` writes PWA icons only.
 5. **Stale red X** — the Pages run `51906744145` that failed before Pages was enabled now reports success.
 
-## What this update adds (third push — not yet on GitHub)
+## What the third push delivered (now live on `9eee76a`)
 
 1. **Post-release download copy + checksum block** — the README and the in-app Download panel now say downloads open the **latest published GitHub Release** (`v0.1.0`, technical preview) and that a **404** means the release is still publishing or that asset is missing. The README gains a **Verify your download** table (PowerShell `Get-FileHash -Algorithm SHA256`, macOS `shasum -a 256`, Linux `sha256sum` / `sha256sum -c SHA256SUMS.txt`) and `docs/release.md` gains a "Verifying downloads" section. The `404` substring, all six `releaseDownloadUrl(...)` links and every badge URL stay test-asserted.
 2. **Educator review pack** — `npm run review:pack` (`scripts/build-review-pack.mjs`) loads the real content through Vite's SSR loader and writes `docs/review/baseline-review-pack.html`: a printable, self-contained (no scripts, no network, local fonts) pack with how-to-review steps, the 11 / 25 / 50 / 100 rule-count decision table, a summary table, per-rule cards (claimed misconception, student wording, evidence and guards, probe options tagged Supports rule / Rules out / Neutral, intervention, transfer hint, curriculum mapping), a sign-off sheet and three signature blocks. Deterministic: content fingerprint `data-fingerprint="b96f5cabb64a"` (content version `0.1.0-seed`). `docs/review/README.md` documents who reviews what and exactly what changes in `src/content/rules.ts` after approval. Signed copies stay in the owner's private records; the public repo records only roles or initials, date and rule IDs. The pack states it is **not evidence of review** and names the **5 rules without a coded guard**: `AX-MIS-PCT-001`, `AX-MIS-RAT-001`, `AX-MIS-ALG-001`, `AX-MIS-ALG-003`, `AX-MIS-GRA-001`.
 3. **Classroom pilot kit + accessibility checklist** — `docs/CLASSROOM-PILOT.md` (25–30 minute session plan, observation notes, teacher and student feedback questions, privacy rules, what one session can and cannot show) and `docs/ACCESSIBILITY.md` (**status: not audited**; 10-row manual WCAG 2.2 AA script and a results table; explains what the automated checks do and do not cover).
 4. **Maintenance files** — `.github/dependabot.yml` (weekly, grouped: npm dev minor/patch, React packages, GitHub Actions; Electron and electron-builder semver-major ignored), issue templates (`bug_report.md`, `feature_request.md`, `content_review.md`) and `.github/pull_request_template.md`.
-5. **GitHub Actions bumped to Node-24 majors** — `checkout@v7` (v7.0.1), `setup-node@v7` (v7.2.0), `configure-pages@v6` (v6.0.0), `upload-pages-artifact@v5` (v5.0.1), `deploy-pages@v5` (v5.0.1), `upload-artifact@v7` (v7.0.2), `download-artifact@v8` (v8.0.2), each checked against its `action.yml`; every input in use is compatible. These bumps have **not run on GitHub yet** (they go live with this push). The tag-only Publish job (`download-artifact@v8` without `name`) still runs for the first time on the first `v*` tag.
+5. **GitHub Actions bumped to Node-24 majors** — `checkout@v7` (v7.0.1), `setup-node@v7` (v7.2.0), `configure-pages@v6` (v6.0.0), `upload-pages-artifact@v5` (v5.0.1), `deploy-pages@v5` (v5.0.1), `upload-artifact@v7` (v7.0.2), `download-artifact@v8` (v8.0.2), each checked against its `action.yml`; every input in use is compatible. CI run `51913616791` and Pages run `51913616951` on `9eee76a` exercised checkout@v7, setup-node@v7, upload-artifact@v7, configure-pages@v6, upload-pages-artifact@v5 and deploy-pages@v5 successfully. **Not yet exercised:** the Desktop Release build/upload/collect path (its last run used the older majors) and the tag-only Publish job (`download-artifact@v8` without `name`), which runs for the first time on the first `v*` tag.
 6. **Tests** — new `tests/review-pack.test.ts` (2 tests: the committed pack matches the content fingerprint and contains every rule id, probe id, label and objective title; the pack has no scripts/external URLs and keeps the review-pending, "not evidence of review" and no-guard warnings). `tests/e2e.spec.js` and `tests/release-contract.test.ts` assert the new Download panel wording (`latest published GitHub Release` present, `Before tagging` absent). Total: **7 Vitest files, 39 tests** + 5 Playwright tests.
 
-## Owner sequence — do these in this order
+## Dependabot's first run — four major PRs (config fix prepared in the workspace)
 
-The order matters: this update's copy says the download buttons open the latest **published** Release. Pushing it before `v0.1.0` exists would make the README inaccurate for the minutes between the push and the first successful tag run.
+`dependabot.yml` was first evaluated the moment the third push landed. By default Dependabot proposes **major** upgrades too; the original config only ignored Electron/electron-builder majors, so four PRs appeared within a minute and three failed CI, because each bumps a single package whose major needs a coupled migration:
 
-1. **Fix the About description** (GitHub → repo → About → gear). Current text: `…candidate-only misconception hints. never guessing. Web PWA…`. Replace with (213 characters, GitHub's limit is 350):
-   `Free, local-first diagnostic maths workbench: exact arithmetic, line-by-line working checks, and candidate-only misconception hints — never guessing. Web PWA + Electron desktop; no accounts, no telemetry, no CDNs.`
-   (The alternative `, never guessing.` reads fine too if the em dash is awkward to paste.) While there, confirm the social preview shows `public/icons/social-preview.png`.
-2. **Optional dry run (recommended):** Actions → **Desktop Release** → *Run workflow* on `main`. It builds candidates only (the Publish job is skipped) and exercises the bumped build/upload/collect actions on the native runners before you tag.
-3. **Tag `v0.1.0` on the current `main` (`7207c9a`)** — locally `git tag v0.1.0 && git push origin v0.1.0`, or GitHub → Releases → *Draft a new release* → tag `v0.1.0`, title `v0.1.0 — technical preview`, and **leave "Set as a pre-release" unchecked** (`releases/latest/download/...` resolves only to the latest non-prerelease Release). Watch the **Desktop Release** run: four build jobs, then **Publish Release (tags only)**, which runs `download-artifact@v8` there for the first time.
-4. **Verify the six URLs return 200:**
-   ```bash
-   for f in Axiom-Windows-x64-Setup.exe Axiom-macOS-arm64.dmg Axiom-macOS-x64.dmg Axiom-Linux-x64.AppImage Axiom-Linux-x64.deb SHA256SUMS.txt; do
-     curl -sIL -o /dev/null -w "$f %{http_code}\n" "https://github.com/purysho/Axiom/releases/latest/download/$f"
-   done
-   ```
-5. **Apply this update:** extract the refreshed `Axiom-source.zip` over your `purysho/Axiom` checkout, commit and push `main`. Wait for **CI** and **Deploy GitHub Pages** to go green — now with the bumped action majors. Dependabot and the issue/PR templates become active with this push.
-6. **Install and launch** on at least one real machine per OS you can reach (unsigned SmartScreen / Gatekeeper / `chmod +x` notes are in the README) and check `SHA256SUMS.txt` against the downloaded files; record the result here.
-7. **Human follow-ups after the Release** (none of these can be done by an agent): send the review pack to a mathematics educator and a pedagogy reviewer and record the target rule count (see `docs/DECISIONS.md`); run a classroom pilot with `docs/CLASSROOM-PILOT.md`; run the manual accessibility audit in `docs/ACCESSIBILITY.md`; decide on a code-signing budget (ADR-010); confirm the licence/name (ADR-007).
+| PR | Bump | CI | Why |
+|---|---|---|---|
+| #1 | typescript 5.9.3 → 7.1.2 | failure | typecheck: `Cannot find module or type declarations for side-effect import of './app/styles.css'` — TypeScript 7 needs the CSS side-effect typing fixed first |
+| #2 | @vitejs/plugin-react 4.7.0 → 6.4.0 | failure | `npm ci` — plugin-react 6 requires Vite 8, the repo is on Vite 6 |
+| #3 | vite 6.4.6 → 8.4.5 | failure | `npm ci` — plugin-react 4.7 only accepts Vite ≤ 7 |
+| #4 | @types/node 22.20.8 → 26.6.12 | success | types only, but they should match the Node version CI uses (22) |
+
+**Fix applied in this workspace:** for npm, `ignore: dependency-name: "*", update-types: [version-update:semver-major]` — Dependabot keeps proposing minor/patch (and security) updates but never majors automatically; upgrade a major by hand when the coupled changes can be tested together. **Owner action:** close PRs #1–#4 and push the config change (the refreshed ZIP in this workspace). The change is not yet on GitHub, so the next Dependabot run (weekly, Monday) is the first real check that majors stop appearing.
+
+## Owner sequence — what is left, in order
+
+Everything up to and including the first Release is done: the About description is fixed, tag `v0.1.0` is on `9eee76a`, **Desktop Release run `51926671080` succeeded**, "Axiom v0.1.0" is published as the latest (non-pre-release) Release, and all six download URLs return 200. Only the steps below remain.
+
+1. **Apply the Dependabot fix (this workspace change):** extract the refreshed `Axiom-source.zip` over your `purysho/Axiom` checkout — it changes `.github/dependabot.yml` to ignore all npm semver-major updates and syncs the docs to the release state — then commit and push `main`; wait for **CI** and **Deploy GitHub Pages** to go green.
+2. **Close Dependabot PRs #1–#4** (Pull requests → tick each → Close; do not merge). They are major bumps that need deliberate migrations and three are red on CI. Once the ignore rule in step 1 is on `main`, Dependabot stops proposing those majors (minor/patch and security updates continue as before). If any of #1–#4 auto-close when the config lands, that is expected.
+3. **Install and launch** on at least one real machine per OS you can reach (unsigned SmartScreen / Gatekeeper / `chmod +x` notes are in the README) and check each download against `SHA256SUMS.txt` (the published checksums have only been verified in CI against the built files, not yet against downloads on a real machine); record the result here.
+4. **Human follow-ups after the Release** (none of these can be done by an agent): send the review pack to a mathematics educator and a pedagogy reviewer and record the target rule count (see `docs/DECISIONS.md`); run a classroom pilot with `docs/CLASSROOM-PILOT.md`; run the manual accessibility audit in `docs/ACCESSIBILITY.md`; decide on a code-signing budget (ADR-010); confirm the licence/name (ADR-007).
 
 ## What is in the tree
 
@@ -71,6 +76,23 @@ The order matters: this update's copy says the download buttons open the latest 
 - **Scripts**: `serve-dist.mjs`, `generate-icons.mjs`, `capture-screenshots.mjs`, `capture-brand.mjs`, `validate-content.mjs`, `build-review-pack.mjs`, `templates/brand.html`.
 
 ## Verification evidence
+
+### Live GitHub checks — 26 December 2026, after the first Release (tag `v0.1.0`, `main` at `9eee76a`)
+
+| Check | Result |
+|---|---|
+| `main` | `9eee76a` "v0.0.3"; **1 tag** (`v0.1.0` → `9eee76a`), **1 release** |
+| Tag `v0.1.0` | points at `9eee76a`; `package.json` on that commit says `"version": "0.1.0"`, so the gate's `v` + version check passed |
+| Desktop Release run `51926671080` (push tag `v0.1.0`) | **success** — 7/7 jobs: Version & tag gate, Typecheck/tests/build, Linux AppImage + .deb, macOS x64 DMG, macOS arm64 DMG, Windows x64 installer, Publish Release (tags only) |
+| Publish job steps | checkout@v7, setup-node@v7, **download-artifact@v8 (no `name`)** all succeeded; `SHA256SUMS.txt` generated and verified against the archived files; `gh release create v0.1.0 … --latest` succeeded |
+| Release `Axiom v0.1.0` | published 26 Dec 2026 09:17:43Z; draft: false; pre-release: false; `/releases/latest` resolves to it; six assets: Windows setup 122,527,995 B · macOS arm64 122,828,103 B · macOS x64 126,970,161 B · Linux AppImage 127,925,710 B · Linux .deb 102,605,856 B · `SHA256SUMS.txt` 445 B, all `uploaded` |
+| Download URLs | all six `releases/latest/download/...` URLs return **HTTP 200** |
+| CI run `51913616791` (push, on `9eee76a`) | success — web job and Playwright e2e job; checkout@v7, setup-node@v7, upload-artifact@v7 steps succeeded |
+| Pages run `51913616951` (push, on `9eee76a`) | success — configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 steps succeeded; live site HTTP 200 |
+| Files on `main` | review pack (58,536 bytes), review README, pilot + accessibility kits, Dependabot config, 3 issue templates, PR template, `scripts/build-review-pack.mjs`, `tests/review-pack.test.ts` all present; README on `main` has the new wording and no "Before tagging" / "404 by design" |
+| Description | **fixed** — reads `…candidate-only misconception hints — never guessing. Web PWA + Electron desktop; no accounts, no telemetry, no CDNs.` |
+| Dependabot | PRs #1–#4 still open: #1 TypeScript 7 failed at typecheck, #2 plugin-react 6 and #3 Vite 8 failed at `npm ci`, #4 @types/node 26 passed CI; none merged; `main` still has the old Electron-only ignore |
+| Not yet on `main` | the workspace `.github/dependabot.yml` wildcard major-ignore fix and the docs sync to the release state |
 
 ### Third update — 26 December 2026, fresh Linux jobs (after the review pack, copy, kit, workflow and template edits)
 
@@ -118,10 +140,11 @@ The order matters: this update's copy says the download buttons open the latest 
 
 ## Not verified in the authoring sandbox — do not claim otherwise
 
-- **Bumped workflows on GitHub**: the action-major bumps, Dependabot config and templates have not run on GitHub yet; they go live with the third push. The tag-only **Publish** job (including `download-artifact@v8` without `name`) has never run — its first run is the first `v*` tag. A `workflow_dispatch` dry run exercises the build jobs only.
-- **Electron runtime / `--smoke` locally**: not run here (Electron's binary download is skipped with `ELECTRON_SKIP_BINARY_DOWNLOAD=1`). The Desktop Release dispatch `51907650419` ran the `--smoke` check on each native runner with the older action majors and all four build jobs succeeded.
-- **Published installers**: none exist yet. No installer has been installed or launched on a real Windows/macOS/Linux machine here. Installers are **unsigned** (ADR-010); no signature is claimed. SmartScreen/Gatekeeper first-launch behaviour is documented but not observed on real machines. `SHA256SUMS.txt` has never been checked against real published artifacts — only against dummy files in `/tmp`.
-- **GitHub About actions**: owner-only UI actions. The description typo fix and the social preview confirmation are still open.
+- **Bumped workflows on GitHub**: CI, Pages and the whole `desktop-release.yml` pipeline (build, upload, collect, `download-artifact@v8` without `name`, checksum verification, publish) ran green on `9eee76a` / `v0.1.0`. Nothing there is untested any more. A `workflow_dispatch` run still builds candidates only and never publishes.
+- **Dependabot config change**: the wildcard semver-major ignore prepared in this workspace is not pushed yet, and PRs #1–#4 are still open on `main`. Once pushed, Dependabot should stop proposing majors, but that is unverified on GitHub until its next run; the owner closes #1–#4 (or they auto-close when the new config lands).
+- **Electron runtime / `--smoke` locally**: not run in this workspace (Electron's binary download is skipped with `ELECTRON_SKIP_BINARY_DOWNLOAD=1`). The `--smoke` check did run on each native runner in tag run `51926671080` (as it had in dispatch `51907650419`), checksums were generated and verified against the archived files, and the Release was published.
+- **Published installers**: the six files are published and downloadable (all six URLs 200), and `SHA256SUMS.txt` was verified in CI against the archived files. **No installer has been installed or launched on a real Windows/macOS/Linux machine yet** — that is the owner's remaining check. Installers are **unsigned** (ADR-010); no signature is claimed. SmartScreen/Gatekeeper first-launch behaviour is documented but not observed on real machines. Checksum verification against a real *download* (not the CI copy) has not been recorded.
+- **GitHub About actions**: the description fix is confirmed through the API. The social preview upload is not reported by the API and is still unconfirmed.
 - **Browser matrix**: e2e ran in headless Chromium only, not Firefox/WebKit; CI runs Chromium.
 - **Accessibility**: no manual WCAG 2.2 AA audit or screen-reader session has been done. `docs/ACCESSIBILITY.md` is a checklist, not a result; do not claim conformance.
 - **Content review and classroom pilot**: 11 rules remain `baseline-seed` with `review: pending`; 5 have no coded guard. The review pack has been rendered and inspected, but nobody has reviewed, signed or piloted anything. Evidence states M0–M4 are heuristics pending educator calibration. Nothing in the repo claims educator approval.
@@ -136,11 +159,12 @@ The order matters: this update's copy says the download buttons open the latest 
 
 Then, in order (current status in brackets):
 
-5. ~~Create the GitHub repo `purysho/Axiom`, push `main`, enable Pages~~ — **done** (`7323566`, then `7207c9a`). Apply the refreshed `Axiom-source.zip` **after** tagging `v0.1.0` (see the owner sequence above).
-6. About panel — homepage, topics and description set; fix the description typo, confirm the social preview.
-7. Tag `v0.1.0` on `7207c9a` (currently pending), let **Publish Release (tags only)** finish, verify the six URLs return 200.
-8. Install and launch on at least one real machine per OS you can reach; record unsigned-installer behaviour here.
-9. Run the classroom pilot and the manual accessibility audit; record the outcomes.
+5. ~~Create the GitHub repo `purysho/Axiom`, push `main`, enable Pages~~ — **done** (`7323566` → `7207c9a` → `9eee76a`). The third update is live and green.
+6. ~~About panel — homepage, topics and description set; fix the description typo~~ — **done**; the description fix is confirmed through the API. Still unconfirmed: the social preview upload (API cannot show it).
+7. ~~Push the tag `v0.1.0` and let **Publish Release (tags only)** finish~~ — **done**: run `51926671080` green, Release "Axiom v0.1.0" published as Latest, all six URLs 200.
+8. Close Dependabot PRs #1–#4 and push the `.github/dependabot.yml` ignore fix from this workspace (the only repo change still pending).
+9. Install and launch on at least one real machine per OS you can reach; record unsigned-installer behaviour and a real-download checksum check here.
+10. Run the classroom pilot and the manual accessibility audit; record the outcomes.
 
 See `docs/DECISIONS.md` for the decision log and `docs/adr/README.md` for decisions and reversal paths.
 
